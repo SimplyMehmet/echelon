@@ -19,8 +19,8 @@ func (e *Event) GetEventByID(id uuid.UUID) (response.EventResponse, error) {
 	if err != nil {
 		return resp, err
 	}
-
-	playerSetModelList, err := e.sqlRepository.GetPlayerSetsByEventID(id)
+	
+	playerSetModelList, err := e.sqlRepository.GetPlayerSetsByEventID(eventModel.ID)
 	resp.MapModelIntoResponse(eventModel, playerSetModelList)
 	return resp, nil
 }

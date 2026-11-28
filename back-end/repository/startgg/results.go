@@ -76,6 +76,7 @@ func (r *Repository) GetEventAndParticipants(id string, StartGGSource string) ([
 		setNodes = append(setNodes, dataEventSets.Event.Sets.Nodes...)
 	}
 
+	setPlayers := map[string]SetPlayer{}
 	for _, node := range setNodes {
 		var set Set
 		set.ID = string(node.Id)
@@ -103,9 +104,25 @@ func (r *Repository) GetEventAndParticipants(id string, StartGGSource string) ([
 			player.Name = setPlayer.Entrant.Name
 			player.Score = int(setPlayer.Standing.Stats.Score.Value)
 			set.Players = append(set.Players, player)
+			setPlayers[player.ID] = player
 		}
 
 		respEvent.Sets = append(respEvent.Sets, set)
+	}
+
+	existingPlayers := map[string]bool{}
+	for _, player := range respPlayer {
+		existingPlayers[player.ID] = true
+	}
+
+	for _, player := range setPlayers {
+		if !existingPlayers[player.ID] {
+			respPlayer = append(respPlayer, Player{
+				ID:   player.ID,
+				Name: player.Name,
+				Team: hardcodedTeams[player.ID],
+			})
+		}
 	}
 
 	return respPlayer, respEvent, nil

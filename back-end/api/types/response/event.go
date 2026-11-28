@@ -66,7 +66,20 @@ func (e *EventResponse) MapModelIntoResponse(model models.Event, modelSetRelatio
 		filteredSets[set.SetID] = filteredSet
 	}
 
-	for _, filteredSet := range filteredSets {
-		e.Sets = append(e.Sets, filteredSet)
+	for _, set := range model.Sets {
+		_, ok := filteredSets[set.ID]
+		if !ok {
+			e.Sets = append(e.Sets, EventSetResponse{
+				Round:       set.Round,
+				ID:          set.ID,
+				StartedAt:   set.StartedAt,
+				CompletedAt: set.CompletedAt,
+				OnStream:    set.OnStream,
+				Name:        set.Name,
+			})
+			continue
+		}
+
+		e.Sets = append(e.Sets, filteredSets[set.ID])
 	}
 }

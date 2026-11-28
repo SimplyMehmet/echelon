@@ -43,12 +43,12 @@ export class Bracket {
       placed[round].forEach((set, index) => {
         if (!set) return;
         const slots = feeders(round, index);
-        set.players.forEach((player, k) => {
+        set.players?.forEach((player, k) => {
           // A losers bracket match has one player from the previous losers
           // round and one from the winners bracket, and we don't know which.
           const target = slots.length === 1 ? slots[0] : slots[k];
           if (target === undefined || placed[round - 1][target]) return;
-          const found = pool.findIndex((s) => s.players.some((p) => p.name === player.name));
+          const found = pool.findIndex((s) => s.players?.some((p) => p.name === player.name));
           if (found >= 0) placed[round - 1][target] = pool.splice(found, 1)[0];
         });
       });
@@ -87,7 +87,7 @@ export class Bracket {
     }
     // ==============================================
 
-    const players = new Set(sortedSetsByRounds.flatMap((s) => s.players.map((p) => p.name)));
+    const players = new Set(sortedSetsByRounds.flatMap((s) => s.players?.map((p) => p.name)));
 
     // Later rounds may not have sets yet, so size the bracket by player count.
     const winnersCount = Math.max(
@@ -126,13 +126,16 @@ export class Bracket {
     // works out where byes go in the rest of the bracket.
     const seeding: (string | null)[] = [];
     winnersPlaced[0].forEach((set, i) => {
-      if (set) {
+      if (set && set.players) {
         seeding.push(set.players[0]?.name ?? null, set.players[1]?.name ?? null);
         return;
       }
+
       const next = winnersPlaced[1]?.[Math.floor(i / 2)];
-      const bye = next?.players[i % 2]?.name ?? null;
-      seeding.push(bye, null);
+      if (next?.players) {
+        const bye = next?.players[i % 2]?.name ?? null;
+        seeding.push(bye, null);
+      }
     });
 
     const hasReset = !!grandFinals.length;
@@ -157,13 +160,15 @@ export class Bracket {
     for (const p of (await storage.select<Participant>('participant')) ?? [])
       ids.set(p.name, Number(p.id));
     for (const set of sortedSetsByRounds) {
-      for (const player of set.players) {
-        if (!ids.has(player.name)) {
-          const id = await storage.insert<Participant>('participant', {
-            tournament_id: 0,
-            name: player.name,
-          });
-          ids.set(player.name, id as number);
+      if (set.players) {
+        for (const player of set.players) {
+          if (!ids.has(player.name)) {
+            const id = await storage.insert<Participant>('participant', {
+              tournament_id: 0,
+              name: player.name,
+            });
+            ids.set(player.name, id as number);
+          }
         }
       }
     }
@@ -209,7 +214,7 @@ export class Bracket {
       roundNames.set(this.groupKey(group, round), set.name);
       if (set.onStream) onStream.add(Number(match.id));
 
-      const [player1, player2] = set.players;
+      const [player1, player2] = set.players || [];
       let winner: string | undefined;
       if (set.completedAt && player1 && player2 && player1.score !== player2.score)
         winner = player1.score > player2.score ? player1.name : player2.name;
@@ -223,7 +228,7 @@ export class Bracket {
         case !!set.startedAt:
           status = Status.Running;
           break;
-        case set.players.length === 2:
+        case set.players?.length === 2:
           status = Status.Ready;
           break;
       }

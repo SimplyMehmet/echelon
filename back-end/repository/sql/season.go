@@ -2,9 +2,9 @@ package sql
 
 import (
 	"fmt"
+
 	"github.com/SimplyMehmet/echelon/back-end/repository/sql/models"
 	"github.com/SimplyMehmet/echelon/back-end/repository/startgg"
-	"gorm.io/gorm/clause"
 )
 
 func (r *Repository) UpsertStartGGSeason(season startgg.MappedSeason) (models.Season, error) {
@@ -14,12 +14,12 @@ func (r *Repository) UpsertStartGGSeason(season startgg.MappedSeason) (models.Se
 		Current:   season.Current,
 	}
 
-	r.db.Model(&models.Season{}).Clauses(clause.OnConflict{
-		Columns: []clause.Column{{Name: "start_gg_id"}},
-		DoUpdates: clause.AssignmentColumns([]string{
-			"name",
-		}),
-	}).FirstOrCreate(&seasonModel, models.Season{Name: season.Name})
+	r.db.Model(&models.Season{}).
+		Where("start_gg_id = ?", season.StartGGSourceSeason).
+		Assign(map[string]interface{}{
+			"name":    seasonModel.Name,
+			"current": seasonModel.Current,
+		}).FirstOrCreate(&seasonModel)
 
 	if r.db.Error != nil {
 		return seasonModel, fmt.Errorf("could not create Season %s err: %v", season.Name, r.db.Error)
@@ -27,6 +27,7 @@ func (r *Repository) UpsertStartGGSeason(season startgg.MappedSeason) (models.Se
 
 	return seasonModel, nil
 }
+
 func (r *Repository) GetAllSeasons() ([]models.Season, error) {
 	var model []models.Season
 	r.db.Model(&models.Season{}).Preload("Events.Players").Find(&model)
