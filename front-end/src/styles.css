@@ -1,11 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+@import '../node_modules/brackets-viewer/dist/brackets-viewer.min.css';
 @import 'tailwindcss';
 
 :root {
   --black: #0a0a0c;
-  --red: #e8002d;
+  --primary: #9137c8;
 }
 
 body {
@@ -14,4 +15,10 @@ body {
   margin-top: 77px;
   font-family: 'Oswald';
   font-weight: 400;
+}
+
+.seperator {
+  margin: 32px 0;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }

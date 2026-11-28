@@ -27,8 +27,8 @@
 
 .filter-button.active {
   color: white;
-  background-color: var(--red);
-  border-color: var(--red);
+  background-color: var(--primary);
+  border-color: var(--primary);
   transition: 0.3s ease-in-out;
 }
 
