@@ -4,11 +4,11 @@ export type GetEventResponse = {
   location: string;
   entrants: number;
   startsAt: string;
-  sets: GetEventSetsResponse[];
+  sets: GetEventSetsResponse[] | null;
 };
 
 export type GetEventSetsResponse = {
-  players: GetEventSetsPlayerResponse[];
+  players: GetEventSetsPlayerResponse[] | null;
   round: number;
   id: string;
   startedAt: string | null;

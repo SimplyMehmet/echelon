@@ -88,7 +88,7 @@ var Seasons = map[string]TournamentSeasonConfiguration{
 		Name:          "Season 3",
 		StartGGSource: "levels-tekken-league-season-3",
 		Type:          Tournament,
-		CurrentSeason: false,
+		CurrentSeason: true,
 		PointMultiplier: map[string]int{
 			"1689341": 2,
 			"1696410": 2,
@@ -100,7 +100,7 @@ var Seasons = map[string]TournamentSeasonConfiguration{
 	"levels-tekken-league-festival": {
 		Name:          "Festival",
 		StartGGSource: "levels-tekken-league-festival",
-		CurrentSeason: true,
+		CurrentSeason: false,
 		PointMultiplier: map[string]int{
 			"1731475": 0,
 		},

@@ -1,24 +1,51 @@
 <div
-  class="flex flex-col fixed left-0 right-0 top-0 bottom-0 z-20 bg-black overflow-y-auto lg:overflow-visible"
+  class="flex flex-col fixed left-0 right-0 top-0 bottom-0 z-20 bg-black overflow-y-auto lg:overflow-visible background"
 >
   <div class="flex flex-col shrink-0 lg:flex-row lg:shrink lg:h-full">
-    <div class="w-full lg:w-[60%]">
-      <app-twitch-stream />
+    <div class="w-full h-full lg:w-[80%] mr-25">
+      <div class="mb-25 border">
+        <app-twitch-stream />
+      </div>
+      <div class="w-full my-auto text-center">
+        <span class="text-5xl uppercase block sm:text-6xl">Get ready</span>
+        <span class="text-3xl uppercase block sm:text-4xl">for the</span>
+        <span class="text-5xl uppercase block sm:text-6xl">next battle</span>
+      </div>
     </div>
-    <div class="w-full lg:w-[40%]">
-      <app-leaderboards-banner [fullscreen]="true" />
-    </div>
-  </div>
-  <div class="flex flex-col shrink-0 sm:flex-row lg:shrink lg:h-full">
-    <div
-      class="w-full py-10 flex flex-col items-center justify-center text-center sm:w-[60%] lg:py-0"
-    >
-      <span class="text-5xl uppercase block sm:text-6xl">Get ready</span>
-      <span class="text-3xl uppercase block sm:text-4xl">for the</span>
-      <span class="text-5xl uppercase block sm:text-6xl">next battle</span>
-    </div>
-    <div class="w-full pb-10 flex items-center justify-center sm:w-[40%] sm:py-10 lg:py-0">
-      <img class="h-32 sm:h-44 lg:h-full lg:py-20" src="/img/levels-logo.png" alt="Levels Gaming" />
+    <div class="w-full lg:w-[20%] border bg-black">
+      <div class="flex flex-col h-full">
+        @if (upNext().length < 1) {
+          <div class="my-auto text-[50px] text-center">Stay tuned!</div>
+        }
+        @for (set of upNext(); track set.id) {
+          <div
+            class="stream-match flex-1 flex flex-col justify-between"
+            [class.live]="set.startedAt"
+          >
+            <div class="flex items-center gap-2 mb-1">
+              <span class="stream-round">{{ set.name }}</span>
+              @if (set.startedAt) {
+                <span class="live-badge ml-auto">Live</span>
+              }
+            </div>
+            <div class="stream-players mt-auto">
+              <span class="wrap-anywhere" [class.tbd]="!set.playerOne">
+                {{ set.playerOne?.name ?? 'TBD' }}
+              </span>
+              @if (set.startedAt && set.playerOne) {
+                <span class="stream-score">{{ set.playerOne.score }}</span>
+              }
+              <span class="stream-vs">vs</span>
+              @if (set.startedAt && set.playerTwo) {
+                <span class="stream-score">{{ set.playerTwo.score }}</span>
+              }
+              <span class="wrap-anywhere text-end" [class.tbd]="!set.playerTwo">
+                {{ set.playerTwo?.name ?? 'TBD' }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
     </div>
   </div>
 </div>

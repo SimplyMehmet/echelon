@@ -25,7 +25,7 @@ func (r *Repository) GetEventByID(id uuid.UUID) (models.Event, error) {
 		ID: id,
 	}
 
-	r.db.Model(&models.Event{}).Find(&model)
+	r.db.Model(&models.Event{}).Preload("Sets").Find(&model)
 	if r.db.Error != nil && !errors.Is(gorm.ErrRecordNotFound, r.db.Error) {
 		return model, r.db.Error
 	}
