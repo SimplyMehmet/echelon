@@ -12,18 +12,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { GetEventResponse, GetEventSetsResponse } from '@app/api/responses/event';
-
-/** The parts of brackets-viewer's API used here (its own types pull in SCSS). */
-type BracketsViewer = {
-  render(
-    data: object,
-    config: {
-      selector: string;
-      clear: boolean;
-      customRoundName: (info: { groupType: string; roundNumber: number }) => string | undefined;
-    },
-  ): Promise<void>;
-};
+import { Bracket as BracketService } from './services/bracket';
+import { BracketsViewer } from './types/bracket';
 
 const GROUP_NUMBER: Record<string, number> = {
   'single-bracket': 1,
@@ -31,8 +21,6 @@ const GROUP_NUMBER: Record<string, number> = {
   'loser-bracket': 2,
   'final-group': 3,
 };
-
-let nextId = 0;
 
 @Component({
   selector: 'app-bracket',
@@ -43,11 +31,12 @@ let nextId = 0;
   encapsulation: ViewEncapsulation.None,
 })
 export class Bracket {
+  private bracketService = inject(BracketService);
   public event = input.required<GetEventResponse>();
 
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private bracketElement = viewChild<ElementRef<HTMLElement>>('bracket');
-  public elementId = `bracket-${nextId++}`;
+  public elementId = `bracket-view`;
 
   public sets = computed(() => this.event().sets ?? []);
 
@@ -65,7 +54,7 @@ export class Bracket {
     const players = this.players();
     const exact = players.find((p) => p.name.toLowerCase() === query);
     if (exact) return exact;
-    const partial = players.filter((p) => p.name.toLowerCase().includes(query));
+    const partial = players.filter((p) => p.name.toLowerCase().includes(query)).splice(0, 4);
     return partial.length === 1 ? partial[0] : null;
   });
 
@@ -95,8 +84,11 @@ export class Bracket {
     if (!this.isBrowser) return;
     this.status.set('loading');
     try {
-      const { buildBracket, groupKey } = await import('./build-bracket');
-      const data = await buildBracket(event.name, event.entrants, event.sets ?? []);
+      const data = await this.bracketService.buildBracket(
+        event.name,
+        event.entrants,
+        event.sets ?? [],
+      );
       if (!data) {
         this.status.set('unavailable');
         return;
@@ -109,7 +101,9 @@ export class Bracket {
         selector: `#${this.elementId}`,
         clear: true,
         customRoundName: (info) =>
-          data.roundNames.get(groupKey(GROUP_NUMBER[info.groupType] ?? 0, info.roundNumber)),
+          data.roundNames.get(
+            this.bracketService.groupKey(GROUP_NUMBER[info.groupType] ?? 0, info.roundNumber),
+          ),
       });
       for (const id of data.onStream) {
         element.querySelector(`.match[data-match-id="${id}"]`)?.classList.add('on-stream');

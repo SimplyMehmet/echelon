@@ -18,8 +18,8 @@
 
 .filter-button.active {
   color: white;
-  background-color: var(--red);
-  border-color: var(--red);
+  background-color: var(--primary);
+  border-color: var(--primary);
   transition: 0.3s ease-in-out;
 }
 
@@ -42,5 +42,5 @@
   right: -1px;
   height: 3px;
 
-  background: linear-gradient(90deg, rgb(232, 0, 45), rgba(232, 0, 45, 0.267));
+  background: linear-gradient(90deg, rgb(145, 55, 200), rgba(145, 55, 200, 0.267));
 }

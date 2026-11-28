@@ -3,7 +3,7 @@
 }
 
 .active-link {
-  border-color: var(--red);
+  border-color: var(--primary);
 }
 
 .menu-toggle {
@@ -104,7 +104,7 @@
 
 .mobile-link-active {
   color: white;
-  border-left-color: var(--red);
+  border-left-color: var(--primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
