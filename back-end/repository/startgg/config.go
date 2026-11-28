@@ -106,15 +106,6 @@ var Seasons = map[string]TournamentSeasonConfiguration{
 		},
 		Type: Tournament,
 	},
-	"test-tournament-1774": {
-		Name:          "Test",
-		StartGGSource: "test-tournament-1774",
-		CurrentSeason: false,
-		Type:          Tournament,
-		PointMultiplier: map[string]int{
-			"1759152": 0,
-		},
-	},
 }
 
 var hardcodedTeams = map[string]string{
