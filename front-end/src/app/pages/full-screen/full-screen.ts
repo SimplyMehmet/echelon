@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Event } from '@app/api/services/event';
 import { Season } from '@app/api/services/season';
 import { TwitchStream } from '@app/shared/twitch-stream/twitch-stream';
-import { EMPTY, map, switchMap, timer } from 'rxjs';
+import { EMPTY, map, switchMap, timer, shareReplay } from 'rxjs';
 
 @Component({
   imports: [TwitchStream],
@@ -15,25 +15,48 @@ export class FullScreen implements OnInit, OnDestroy {
   private seasonApi = inject(Season);
   private eventApi = inject(Event);
   private doc = inject(DOCUMENT);
+
+  // Fetch seasons only once.
+  private allSeasons$ = this.seasonApi
+    .getAllSeasons()
+    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+
+  private allSeasons = toSignal(this.allSeasons$, {
+    initialValue: undefined,
+  });
+
+  // Poll the filtered event every 10 seconds.
   private festivalEvent = toSignal(
-    timer(0, 10000).pipe(
-      switchMap(() => this.seasonApi.getAllSeasons()),
-      map((res) => res.seasons.find((s) => (s.name = 'Festival'))),
-      switchMap((res) => {
-        if (!res) return EMPTY;
-        const festivalEvent = res.events.at(-1);
-        if (!festivalEvent?.id) return EMPTY;
-        return this.eventApi.getEventByID(festivalEvent.id);
+    this.allSeasons$.pipe(
+      map((res) => {
+        const season = res.seasons.find((s) => s.name === 'Test');
+        return season?.events.at(-1)?.id;
+      }),
+      switchMap((eventId) => {
+        if (!eventId) return EMPTY;
+        return timer(0, 10000).pipe(switchMap(() => this.eventApi.getEventByID(eventId)));
       }),
     ),
   );
 
   public upNext = computed(() => {
-    var event = this.festivalEvent();
-    if (!event || !event.sets?.length) return [];
+    const seasons = this.allSeasons();
+    if (!seasons) return [];
 
-    return event.sets
+    const event = this.festivalEvent();
+    if (!event?.sets?.length) return [];
+
+    const grandFinalCompleted = event.sets.some((s) => s.name === 'Grand Final' && s.completedAt);
+    let sets = event.sets;
+    if (!grandFinalCompleted) {
+      sets = sets.filter((s) => !s.name.toLowerCase().includes('reset'));
+    }
+
+    const highestNegativeRound = Math.max(...sets.filter((s) => s.round >= 0).map((s) => s.round));
+
+    return sets
       .filter((s) => !s.completedAt)
+      .map((s) => (s.round < 0 ? { ...s, round: s.round + Math.abs(highestNegativeRound) } : s))
       .sort(
         (a, b) =>
           Math.abs(a.round) - Math.abs(b.round) ||
@@ -41,7 +64,7 @@ export class FullScreen implements OnInit, OnDestroy {
           a.id.localeCompare(b.id),
       )
       .map(({ players, ...set }) => {
-        var mappedSet = {
+        const mappedSet = {
           playerOne: null as { name: string; score: number } | null,
           playerTwo: null as { name: string; score: number } | null,
           ...set,
