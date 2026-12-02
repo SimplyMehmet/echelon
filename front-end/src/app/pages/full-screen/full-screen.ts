@@ -29,7 +29,7 @@ export class FullScreen implements OnInit, OnDestroy {
   private festivalEvent = toSignal(
     this.allSeasons$.pipe(
       map((res) => {
-        const season = res.seasons.find((s) => s.name === 'Test');
+        const season = res.seasons.find((s) => s.name === 'Festival');
         return season?.events.at(-1)?.id;
       }),
       switchMap((eventId) => {
