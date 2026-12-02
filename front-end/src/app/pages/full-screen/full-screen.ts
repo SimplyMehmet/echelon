@@ -48,27 +48,26 @@ export class FullScreen implements OnInit, OnDestroy {
 
     const grandFinalCompleted = event.sets.some((s) => s.name === 'Grand Final' && s.completedAt);
     let sets = event.sets;
+
     if (!grandFinalCompleted) {
       sets = sets.filter((s) => !s.name.toLowerCase().includes('reset'));
     }
 
-    const highestNegativeRound = Math.max(...sets.filter((s) => s.round >= 0).map((s) => s.round));
+    const maxNegativeRound = Math.max(...sets.filter((s) => s.round < 0).map((s) => s.round));
+    const subtractToMakeSingleBracket = maxNegativeRound + 1;
 
     return sets
       .filter((s) => !s.completedAt)
-      .map((s) => (s.round < 0 ? { ...s, round: s.round + Math.abs(highestNegativeRound) } : s))
-      .sort(
-        (a, b) =>
-          Math.abs(a.round) - Math.abs(b.round) ||
-          Number(b.round > 0) - Number(a.round > 0) ||
-          a.id.localeCompare(b.id),
-      )
       .map(({ players, ...set }) => {
         const mappedSet = {
           playerOne: null as { name: string; score: number } | null,
           playerTwo: null as { name: string; score: number } | null,
           ...set,
         };
+
+        if (set.round < 0) {
+          mappedSet.round = Math.abs(set.round - subtractToMakeSingleBracket);
+        }
 
         players?.forEach((player, i) => {
           if (i === 0) {
@@ -81,6 +80,22 @@ export class FullScreen implements OnInit, OnDestroy {
 
         return mappedSet;
       })
+      .sort((a, b) => {
+        const roundDiff = Math.abs(a.round) - Math.abs(b.round);
+        if (roundDiff !== 0) {
+          return roundDiff;
+        }
+
+        const aPlayers = Number(!!a.playerOne) + Number(!!a.playerTwo);
+        const bPlayers = Number(!!b.playerOne) + Number(!!b.playerTwo);
+
+        if (aPlayers !== bPlayers) {
+          return bPlayers - aPlayers;
+        }
+
+        return a.id.localeCompare(b.id);
+      })
+
       .slice(0, 11);
   });
 
