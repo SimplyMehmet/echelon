@@ -2,17 +2,15 @@
   class="flex flex-col fixed left-0 right-0 top-0 bottom-0 z-20 bg-black overflow-y-auto lg:overflow-visible background"
 >
   <div class="flex flex-col shrink-0 lg:flex-row lg:shrink lg:h-full">
-    <div class="w-full h-full lg:w-[80%] mr-25">
-      <div class="mb-25 border">
+    <div class="w-full h-full lg:w-[75%]">
+      <div class="m-10 border">
         <app-twitch-stream />
       </div>
-      <div class="w-full my-auto text-center">
-        <span class="text-5xl uppercase block sm:text-6xl">Get ready</span>
-        <span class="text-3xl uppercase block sm:text-4xl">for the</span>
-        <span class="text-5xl uppercase block sm:text-6xl">next battle</span>
+      <div class="w-full my-auto flex justify-center text-center">
+        <img class="levels-logo" src="/img/levels_in_wonderland.png" alt="levels-logo" />
       </div>
     </div>
-    <div class="w-full lg:w-[20%] border bg-black">
+    <div class="w-full lg:w-[25%] border bg-black">
       <div class="flex flex-col h-full">
         @if (upNext().length < 1) {
           <div class="my-auto text-[50px] text-center">Stay tuned!</div>

@@ -3,7 +3,12 @@
 }
 
 .background {
-  background: url('/img/full-screen.png');
+  background: url('/img/full-screen.jpg') no-repeat;
+  background-size: cover;
+}
+
+.levels-logo {
+  max-height: 200px;
 }
 
 /* AI generated */
