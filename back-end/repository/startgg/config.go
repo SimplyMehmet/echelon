@@ -7,7 +7,6 @@ type TournamentSeasonConfiguration struct {
 	Type              SeasonType
 	CurrentSeason     bool
 	PointMultiplier   map[string]int
-	EligibleForPoints bool
 }
 
 const (
@@ -70,7 +69,6 @@ var Seasons = map[string]TournamentSeasonConfiguration{
 		PointMultiplier: map[string]int{
 			"1548541": 2,
 		},
-		EligibleForPoints: true,
 	},
 
 	"levels-tekken-league-season-2": {
@@ -81,7 +79,6 @@ var Seasons = map[string]TournamentSeasonConfiguration{
 		PointMultiplier: map[string]int{
 			"1605188": 2,
 		},
-		EligibleForPoints: true,
 	},
 
 	"levels-tekken-league-season-3": {
