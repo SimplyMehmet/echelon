@@ -18,11 +18,11 @@
         @for (set of upNext(); track set.id) {
           <div
             class="stream-match flex-1 flex flex-col justify-between"
-            [class.live]="set.startedAt"
+            [class.live]="set.startedAt && set.onStream"
           >
             <div class="flex items-center gap-2 mb-1">
               <span class="stream-round">{{ set.name }}</span>
-              @if (set.startedAt) {
+              @if (set.startedAt && set.onStream) {
                 <span class="live-badge ml-auto">Live</span>
               }
             </div>
@@ -30,13 +30,13 @@
               <span class="wrap-anywhere" [class.tbd]="!set.playerOne">
                 {{ set.playerOne?.name ?? 'TBD' }}
               </span>
-              @if (set.startedAt && set.playerOne) {
+              <!-- @if (set.playerOne) {
                 <span class="stream-score">{{ set.playerOne.score }}</span>
-              }
+              } -->
               <span class="stream-vs">vs</span>
-              @if (set.startedAt && set.playerTwo) {
+              <!-- @if (set.playerTwo) {
                 <span class="stream-score">{{ set.playerTwo.score }}</span>
-              }
+              } -->
               <span class="wrap-anywhere text-end" [class.tbd]="!set.playerTwo">
                 {{ set.playerTwo?.name ?? 'TBD' }}
               </span>
