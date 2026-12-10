@@ -86,6 +86,11 @@ func (r *Repository) Migrate(startGGPlayerData []startgg.MappedPlayer, startGGSe
 				return fmt.Errorf("could not create StartGGEvent %s err: %v", event.ID, err)
 			}
 
+			err = r.DeleteAllSetsAndPlayerSetsOfEvent(eventModel.ID)
+			if err != nil {
+				return fmt.Errorf("could not delete all sets and player_set relations err: %v", err)
+			}
+
 			events = append(events, eventModel)
 			for _, set := range event.Sets {
 				setModel, err := r.UpsertStartGGSet(set, eventModel.ID)
@@ -121,7 +126,6 @@ func (r *Repository) Migrate(startGGPlayerData []startgg.MappedPlayer, startGGSe
 				return fmt.Errorf("could not create Player set relations err: %v", err)
 			}
 		}
-
 	}
 
 	return nil

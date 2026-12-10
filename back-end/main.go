@@ -64,6 +64,11 @@ func checkDBForInProgressEvents(sqlRepository *sql.Repository, startGGRepository
 				panic(err)
 			}
 
+			err = sqlRepository.DeleteAllSetsAndPlayerSetsOfEvent(updatedEvent.ID)
+			if err != nil {
+				panic(fmt.Errorf("could not delete all sets and player_set relations err: %v", err))
+			}
+
 			mappedPlayerSets := make(map[string][]models.PlayerSet)
 			for _, set := range startGGEvent.Sets {
 				updatedSet, err := sqlRepository.UpsertStartGGSet(set, updatedEvent.ID)

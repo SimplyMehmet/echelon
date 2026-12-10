@@ -2,6 +2,7 @@ package sql
 
 import (
 	"errors"
+	"fmt"
 	"github.com/SimplyMehmet/echelon/back-end/repository/sql/models"
 	"github.com/SimplyMehmet/echelon/back-end/repository/startgg"
 	"github.com/google/uuid"
@@ -89,4 +90,32 @@ func (r *Repository) UpsertStartGGEvent(event startgg.Event, seasonID uuid.UUID)
 	}
 
 	return eventModel, nil
+}
+
+// DeleteAllSetsAndPlayerSetsOfEvent should be transactional
+func (r *Repository) DeleteAllSetsAndPlayerSetsOfEvent(eventID uuid.UUID) error {
+	var model []models.Set
+	r.db.Model(&models.Set{}).Where("event_id = ?", eventID).Find(&model)
+	if r.db.Error != nil && !errors.Is(gorm.ErrRecordNotFound, r.db.Error) {
+		return fmt.Errorf("could not get event related sets %v", r.db.Error)
+	}
+
+	if len(model) == 0 {
+		return nil
+	}
+
+	var setIdCollection []uuid.UUID
+	for _, set := range model {
+		setIdCollection = append(setIdCollection, set.ID)
+	}
+
+	if err := r.db.Where("set_id in (?)", setIdCollection).Delete(&models.PlayerSet{}).Error; err != nil {
+		return fmt.Errorf("could not delete sets %v", err)
+	}
+
+	if err := r.db.Where("id in (?)", setIdCollection).Delete(&models.Set{}).Error; err != nil {
+		return fmt.Errorf("could not delete sets %v", err)
+	}
+
+	return nil
 }

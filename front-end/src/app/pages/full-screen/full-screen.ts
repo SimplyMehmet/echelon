@@ -53,8 +53,9 @@ export class FullScreen implements OnInit, OnDestroy {
       sets = sets.filter((s) => !s.name.toLowerCase().includes('reset'));
     }
 
-    const maxNegativeRound = Math.max(...sets.filter((s) => s.round < 0).map((s) => s.round));
-    const subtractToMakeSingleBracket = maxNegativeRound + 1;
+    const highestNegativeRound = Math.max(
+      ...event.sets.filter((s) => s.round < 0).map((s) => s.round),
+    );
 
     return sets
       .filter((s) => !s.completedAt)
@@ -64,10 +65,6 @@ export class FullScreen implements OnInit, OnDestroy {
           playerTwo: null as { name: string; score: number } | null,
           ...set,
         };
-
-        if (set.round < 0) {
-          mappedSet.round = Math.abs(set.round - subtractToMakeSingleBracket);
-        }
 
         players?.forEach((player, i) => {
           if (i === 0) {
@@ -81,7 +78,28 @@ export class FullScreen implements OnInit, OnDestroy {
         return mappedSet;
       })
       .sort((a, b) => {
-        const roundDiff = Math.abs(a.round) - Math.abs(b.round);
+        const roundOrder = (round: number) => {
+          if (round < 0) return Math.abs(round + 2) * 2;
+          return round * 2 - 1;
+        };
+
+        if (a.name.includes('Grand Final reset')) {
+          return 1;
+        }
+
+        if (b.name.includes('Grand Final reset')) {
+          return -1;
+        }
+
+        if (a.name.includes('Grand Final')) {
+          return 1;
+        }
+
+        if (b.name.includes('Grand Final')) {
+          return -1;
+        }
+
+        const roundDiff = roundOrder(a.round) - roundOrder(b.round);
         if (roundDiff !== 0) {
           return roundDiff;
         }
@@ -95,7 +113,6 @@ export class FullScreen implements OnInit, OnDestroy {
 
         return a.id.localeCompare(b.id);
       })
-
       .slice(0, 11);
   });
 
